@@ -4,7 +4,7 @@ v1.0.4 is the compliance-and-workflow release. It adds standards-based exports (
 
 Everything below is available in the self-hosted build — no separate edition or licence key.
 
-***
+---
 
 ## Compliance exports
 
@@ -64,9 +64,9 @@ Upload a third-party CycloneDX file to scan components you don't build yourself 
 
 ### Compliance report pack
 
-`GET /security-center/compliance-report` renders a print-ready report: component inventory, licence obligations, NOTICE text, and open findings by severity. Use your browser's *Print → Save as PDF*. The preview no longer opens the print dialog automatically, so you can review it before exporting.
+`GET /projects/{projectId}/security-center/compliance-report` renders a print-ready report: component inventory, licence obligations, NOTICE text, and open findings by severity. Use your browser's *Print → Save as PDF*. The preview no longer opens the print dialog automatically, so you can review it before exporting.
 
-***
+---
 
 ## CI/CD security gate
 
@@ -90,7 +90,7 @@ When the request supplies a GitHub target, the verdict is also published as a **
 
 See [CLI Integration](CLI-Integration) for the full request shape and pipeline examples.
 
-***
+---
 
 ## Continuous monitoring & CVE alerts
 
@@ -103,7 +103,7 @@ A nightly job re-queries OSV for every project's latest completed scan, so a CVE
 
 New vulnerabilities raise a dashboard alert on the project card and email project members. Acknowledge with `POST /projects/{projectId}/cve-alerts/acknowledge`.
 
-***
+---
 
 ## Organization dashboard
 
@@ -111,38 +111,38 @@ New vulnerabilities raise a dashboard alert on the project card and email projec
 
 Access requires the new `ORG_DASHBOARD_VIEW` permission (or `SYSTEM_ADMIN`). The entry point appears in the top bar on the projects, project-detail, and version-diff screens once the permission is granted.
 
-***
+---
 
 ## Prioritization signals
 
-*   **CISA KEV** — vulnerabilities on the *Known Exploited Vulnerabilities* catalogue are flagged first. Being on KEV means confirmed in-the-wild exploitation, which outranks a raw CVSS score for triage order.
-*   **EPSS** — the FIRST.org exploit-prediction score ranks everything else by the probability of exploitation in the next 30 days.
-*   **Dependency scope** — test- and dev-only dependencies are tagged, and can be hidden from the findings list so production risk stands out. They are tagged rather than dropped, so nothing disappears from the SBOM.
+* **CISA KEV** — vulnerabilities on the *Known Exploited Vulnerabilities* catalogue are flagged first. Being on KEV means confirmed in-the-wild exploitation, which outranks a raw CVSS score for triage order.
+* **EPSS** — the FIRST.org exploit-prediction score ranks everything else by the probability of exploitation in the next 30 days.
+* **Dependency scope** — test- and dev-only dependencies are tagged, and can be hidden from the findings list so production risk stands out. They are tagged rather than dropped, so nothing disappears from the SBOM.
 
-***
+---
 
 ## Supply-chain heuristics
 
 `SupplyChainHeuristicsService` flags two component-level risks, shown as badges on the component detail page:
 
-*   **Known-malicious packages** — matched against advisory feeds.
-*   **Typosquatting risk** — Levenshtein distance against a popular-package list catches `expres`, `lodahs`, and friends.
+* **Known-malicious packages** — matched against advisory feeds.
+* **Typosquatting risk** — Levenshtein distance against a popular-package list catches `expres`, `lodahs`, and friends.
 
 The component detail page also surfaces the **OpenSSF Scorecard** score from deps.dev, so an unmaintained-but-not-yet-vulnerable dependency is visible before it becomes an incident.
 
-***
+---
 
 ## Batch upgrade PRs
 
 Security Center → bulk actions → **Create upgrade PR** opens a single pull request that bumps every selected component to its fix version, patching the manifest in place (Renovate-lite, scoped to security fixes).
 
-***
+---
 
 ## Jira integration
 
 Configure once at Settings → Integrations (`GET /api/settings/jira`), then create an issue straight from a finding: `POST /projects/{projectId}/components/{componentId}/jira-ticket`. The issue body is Atlassian Document Format with the CVE, severity, affected version, and fix version; the component detail page then links to the created ticket.
 
-***
+---
 
 ## Air-gapped mode
 
@@ -156,7 +156,7 @@ For networks with no outbound internet. When `OSWL_AIRGAPPED_ENABLED=true`, all 
 
 Export on a connected machine, carry the bundle in, import it. Components absent from the snapshot resolve as *no data* rather than *no vulnerabilities*. Combined with the [embedded AI](Embedded-AI) sidecar, scanning, triage, and AI analysis all work with the network cable unplugged.
 
-***
+---
 
 ## Operations
 
@@ -168,7 +168,7 @@ Export on a connected machine, carry the bundle in, import it. Components absent
 | **OIDC single sign-on** | Uncomment the `spring.security.oauth2.client` block in `application-prod.yaml` and set `OSWL_OIDC_CLIENT_ID` / `OSWL_OIDC_CLIENT_SECRET` / `OSWL_OIDC_ISSUER_URI` (Okta, Entra ID, any OIDC provider). The login page shows the SSO button only when a provider is registered. |
 | **Audit-log SIEM export** | `GET /api/admin/audit-logs/export?format=jsonl\|cef` — reuses the audit-log filters; requires `AUDIT_LOG_EXPORT`. The export itself is audited. |
 
-***
+---
 
 ## New permissions
 
@@ -184,7 +184,7 @@ Grant these in Administration → Role templates:
 
 Existing role templates are unchanged, so these start ungranted — assign them deliberately.
 
-***
+---
 
 ## New ecosystems
 
@@ -195,7 +195,7 @@ Existing role templates are unchanged, so these start ungranted — assign them 
 
 Both are parsed by the existing manifest pipeline, so branch import, transitive paths, and enrichment behave identically to the other ecosystems.
 
-***
+---
 
 ## Japanese localization
 
@@ -203,10 +203,10 @@ The UI, e-mail templates, landing page, and open-source notices now ship in **En
 
 AI output follows the operator, not the server: the locale of the person who started the scan is captured on the scan record, and AI Insight answers come back in that language. Prompt templates have Korean and Japanese overlays (`ai/prompts_ko.properties`, `ai/prompts_ja.properties`); set the template locale at Settings → AI.
 
-***
+---
 
 ## Upgrade notes
 
-*   **Schema** — two `libraries` columns are added (`malicious`, `typosquat_risk`), both `NOT NULL DEFAULT false`, so `ddl-auto=update` applies them cleanly to a populated database. No manual migration needed.
-*   **Nothing is enabled behind your back** — the gate, air-gapped mode, Flyway, and OIDC are all opt-in. Continuous monitoring is the one exception: it defaults to on, and can be disabled with `OSWL_MONITORING_ENABLED=false`.
-*   **New permissions default to ungranted**, so existing users see no change until you grant them.
+* **Schema** — two `libraries` columns are added (`malicious`, `typosquat_risk`), both `NOT NULL DEFAULT false`, so `ddl-auto=update` applies them cleanly to a populated database. No manual migration needed.
+* **Nothing is enabled behind your back** — the gate, air-gapped mode, Flyway, and OIDC are all opt-in. Continuous monitoring is the one exception: it defaults to on, and can be disabled with `OSWL_MONITORING_ENABLED=false`.
+* **New permissions default to ungranted**, so existing users see no change until you grant them.

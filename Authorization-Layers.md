@@ -2,7 +2,7 @@
 
 **Who this is for:** Developers, security reviewers, license/compliance leads, IT operations, and leadership — anyone who needs to understand *who can do what* in OsWL without reading source code.
 
-***
+---
 
 ## The short answer
 
@@ -16,21 +16,21 @@ OsWL combines **three separate ideas**. They use similar words in everyday langu
 
 A normal user usually needs **both A and B** to work on a project:
 
-*   **A** — e.g. `LICENSE_VIEW` to open the License page
-*   **B** — a row in `project_members` for that project
+- **A** — e.g. `LICENSE_VIEW` to open the License page  
+- **B** — a row in `project_members` for that project  
 
 **System administrators (C)** can access all projects for support and governance, regardless of membership.
 
 > **Naming tip for developers:** In code and docs, say **role template**, not “role” alone. Say **project membership**, not “project admin” (unless you mean the project-level `ADMIN` membership type).
 
-***
+---
 
 ## Layer A — Role templates (Admin / Developer / Viewer)
 
-*   Configured under **Settings → Admin → Role Templates**.
-*   Assigned to users when they are invited or edited.
-*   Implemented as a set of **permissions** (e.g. `SCAN_SUBMIT`, `SECURITY_CENTER_VIEW`).
-*   The permission catalog also covers **instance-admin capabilities** (e.g. `ORG_DASHBOARD_VIEW`, `AUDIT_LOG_EXPORT`, `SETTINGS_JIRA_MANAGE`, `SETTINGS_SNAPSHOT_MANAGE`, added in v1.0.4) so these tasks can be **delegated** to a role template instead of requiring a full system administrator.
+- Configured under **Settings → Admin → Role Templates**.
+- Assigned to users when they are invited or edited.
+- Implemented as a set of **permissions** (e.g. `SCAN_SUBMIT`, `SECURITY_CENTER_VIEW`).
+- The permission catalog also covers **instance-admin capabilities** (e.g. `ORG_DASHBOARD_VIEW`, `AUDIT_LOG_EXPORT`, `SETTINGS_JIRA_MANAGE`, `SETTINGS_SNAPSHOT_MANAGE`, added in v1.0.4) so these tasks can be **delegated** to a role template instead of requiring a full system administrator.
 
 ### Built-in templates (first empty database)
 
@@ -44,13 +44,13 @@ On first startup, OsWL creates three templates you can adjust later:
 
 These names describe **capabilities across the whole OsWL instance**. They are **not** the same as “member of project #42”.
 
-***
+---
 
 ## Layer B — Project membership
 
-*   Stored in the **`project_members`** table (one row per user per project).
-*   Answers: “Is this user allowed to see or change data for **project ID X**?”
-*   Enforced by **`ProjectAccessService`** on project-scoped pages and APIs (Security Center, scan history, license export, API keys, etc.).
+- Stored in the **`project_members`** table (one row per user per project).
+- Answers: “Is this user allowed to see or change data for **project ID X**?”
+- Enforced by **`ProjectAccessService`** on project-scoped pages and APIs (Security Center, scan history, license export, API keys, etc.).
 
 ### Project membership roles (technical)
 
@@ -65,31 +65,31 @@ Today, **feature access still follows Layer A (permissions)**. Project membershi
 
 ### Who gets membership automatically?
 
-*   The user who **creates** a project is added as project **ADMIN**.
-*   On startup, a one-time bootstrap adds creators to projects that had no members yet.
+- The user who **creates** a project is added as project **ADMIN**.
+- On startup, a one-time bootstrap adds creators to projects that had no members yet.
 
 **Collaboration note:** To let a second user access an existing project, they must be in `project_members` (today this is automatic for creators; broader team assignment may require operational process or future UI).
 
-***
+---
 
 ## Layer C — System administrator
 
-*   Flag on the user account (`isSystemAdmin`), created via the **setup wizard**.
-*   Can open **Settings → Admin** (users, role templates, audit log).
-*   **Bypasses project membership** — can open any project ID for support.
-*   Still uses the same login, 2FA, and session security as other users.
-*   Many admin endpoints accept **either** the system-admin flag **or** a dedicated permission, e.g.:
-    *   `/api/admin/snapshot/**` (offline snapshot status, bundle import/export, wanted-list export) → `SETTINGS_SNAPSHOT_MANAGE`
-    *   `/api/settings/cache/**` (cache TTL and manual cache clear) → `SETTINGS_CACHE_MANAGE`
-    *   audit-log export (`/api/admin/audit-logs/export`) → `AUDIT_LOG_EXPORT`
-    *   User, role-template, and audit-log **view** management remain **system-admin-only**.
+- Flag on the user account (`isSystemAdmin`), created via the **setup wizard**.
+- Can open **Settings → Admin** (users, role templates, audit log).
+- **Bypasses project membership** — can open any project ID for support.
+- Still uses the same login, 2FA, and session security as other users.
+- Many admin endpoints accept **either** the system-admin flag **or** a dedicated permission, e.g.:
+  - `/api/admin/snapshot/**` (offline snapshot status, bundle import/export, wanted-list export) → `SETTINGS_SNAPSHOT_MANAGE`
+  - `/api/settings/cache/**` (cache TTL and manual cache clear) → `SETTINGS_CACHE_MANAGE`
+  - audit-log export (`/api/admin/audit-logs/export`) → `AUDIT_LOG_EXPORT`
+  - User, role-template, and audit-log **view** management remain **system-admin-only**.
 
 Do not confuse with:
 
-*   Role template named **“Admin”** → permission bundle only
-*   Project membership **ADMIN** → creator on one project only
+- Role template named **“Admin”** → permission bundle only  
+- Project membership **ADMIN** → creator on one project only  
 
-***
+---
 
 ## How the layers work together (examples)
 
@@ -101,27 +101,27 @@ Do not confuse with:
 | Viewer | Viewer | Yes, project #5 | Yes, read-only features per Viewer template |
 | Viewer | Viewer | Yes, but no `SCAN_SUBMIT` | Cannot submit CLI scans (A), can still view if B ok |
 
-***
+---
 
 ## CLI scans (extra checks)
 
 `POST /api/scan` is designed for automation, not browsers. It requires:
 
-1.  Valid **project API key**
-2.  Submitter **email + password** with **`SCAN_SUBMIT`** (Layer A)
-3.  Submitter listed in **`project_members`** for that project (Layer B)
+1. Valid **project API key**  
+2. Submitter **email + password** with **`SCAN_SUBMIT`** (Layer A)  
+3. Submitter listed in **`project_members`** for that project (Layer B)  
 
 Failed attempts are recorded in the **audit log**. See [CLI Integration](CLI-Integration) and [Scan API security](Scan-Api-Security) (high-level only).
 
-***
+---
 
 ## Production and governance
 
-*   OsWL is built for **defense in depth**: session login, optional 2FA, permission checks, project membership, API keys, rate limiting, audit logging, and hardened production defaults.
-*   Operational details (environment variables, reverse proxy, health checks) are in [Production deployment checklist](Production-Deployment-Checklist).
-*   Technical enforcement points and endpoint list: [Project access control](Project-Access-Control).
+- OsWL is built for **defense in depth**: session login, optional 2FA, permission checks, project membership, API keys, rate limiting, audit logging, and hardened production defaults.
+- Operational details (environment variables, reverse proxy, health checks) are in [Production deployment checklist](Production-Deployment-Checklist).
+- Technical enforcement points and endpoint list: [Project access control](Project-Access-Control).
 
-***
+---
 
 ## Related documentation
 

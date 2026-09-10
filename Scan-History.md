@@ -4,7 +4,7 @@ The Scan History page lists all scans that have been submitted for a project, in
 
 URL: `/projects/{id}/scan-history`
 
-***
+---
 
 ## What's Shown
 
@@ -18,7 +18,7 @@ URL: `/projects/{id}/scan-history`
 
 The page header also shows the total number of scans.
 
-***
+---
 
 ## Scan Statuses
 
@@ -30,7 +30,7 @@ The page header also shows the total number of scans.
 | `COMPLETED` | All enrichment done; Security Center is up to date |
 | `FAILED` | An error occurred; check the error message on the scan row |
 
-***
+---
 
 ## Air-Gapped Mode: Definitions Date
 
@@ -40,7 +40,7 @@ When the server runs in offline (air-gapped) mode (`oswl.airgapped.enabled=true`
 
 The date is the oldest definitions date among the imported offline snapshot sources, so auditors can see how fresh the underlying vulnerability data was at analysis time. The banner is hidden outside air-gapped mode or when no snapshot provenance is available.
 
-***
+---
 
 ## Deleting a Scan
 
@@ -48,7 +48,7 @@ Deletion is done from the version dropdown in the top bar: hover over a version 
 
 > ⚠️ This action is irreversible. Deleting a scan also removes it from the Risk Trend chart.
 
-***
+---
 
 ## Re-submitting a Scan
 

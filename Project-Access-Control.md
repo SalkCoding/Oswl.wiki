@@ -6,8 +6,8 @@
 
 OsWL uses **two cooperating layers**:
 
-1.  **Global permissions** (`Permission` on **role templates**) — e.g. `SCAN_VIEW`, `LICENSE_EXPORT`.
-2.  **Project membership** (`project_members`) — whether the signed-in user may access a specific project.
+1. **Global permissions** (`Permission` on **role templates**) — e.g. `SCAN_VIEW`, `LICENSE_EXPORT`.
+2. **Project membership** (`project_members`) — whether the signed-in user may access a specific project.
 
 A user typically needs the relevant permission **and** project membership. **System administrators** bypass membership.
 
@@ -17,8 +17,8 @@ A user typically needs the relevant permission **and** project membership. **Sys
 |-------|---------|
 | `project_members` | Links `user_id` to `project_id` with role `ADMIN` or `MEMBER` |
 
-*   **ADMIN** (membership) — assigned to the project creator at creation time.
-*   **MEMBER** (membership) — default for other rows; feature gates still use global `Permission` values.
+- **ADMIN** (membership) — assigned to the project creator at creation time.
+- **MEMBER** (membership) — default for other rows; feature gates still use global `Permission` values.
 
 `projects.created_by_user_id` is used for bootstrap: on startup, projects with a creator and no members get the creator added as membership **ADMIN**.
 
@@ -48,19 +48,19 @@ These call `assertCanViewProject` (or equivalent service checks) before returnin
 
 `POST /api/scan` requires:
 
-1.  Valid project **API key** (interceptor).
-2.  Submitter **email + password** with `SCAN_SUBMIT`.
-3.  Submitter in **`project_members`** for that project.
+1. Valid project **API key** (interceptor).
+2. Submitter **email + password** with `SCAN_SUBMIT`.
+3. Submitter in **`project_members`** for that project.
 
 Audit events include `SCAN.INGEST`, `SCAN.AUTH_FAILURE`, `SCAN.API_KEY_FAILURE`, `SCAN.AUTH_RATE_LIMITED`. Rate limits are configurable via `oswl.scan-api.*`.
 
 ## Fresh database vs upgrades
 
-*   **New installs:** Hibernate `ddl-auto` (or your schema tool) creates `project_members`; creators are added automatically.
-*   **Older databases:** ensure the `project_members` table exists, then restart so `ProjectMemberBootstrapRunner` can backfill creators where needed.
+- **New installs:** Hibernate `ddl-auto` (or your schema tool) creates `project_members`; creators are added automatically.
+- **Older databases:** ensure the `project_members` table exists, then restart so `ProjectMemberBootstrapRunner` can backfill creators where needed.
 
 ## Related docs
 
-*   [Authorization layers](Authorization-Layers)
-*   [Scan API security](Scan-Api-Security)
-*   [CLI Integration](CLI-Integration)
+- [Authorization layers](Authorization-Layers)
+- [Scan API security](Scan-Api-Security)
+- [CLI Integration](CLI-Integration)

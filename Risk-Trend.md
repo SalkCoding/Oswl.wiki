@@ -4,7 +4,7 @@ The Risk Trend page visualizes how the security and license posture of a project
 
 URL: `/projects/{projectId}/risk-trend`
 
-***
+---
 
 ## What the Charts Show
 
@@ -18,7 +18,7 @@ This lets you immediately see whether your team is making progress (lines fallin
 
 A line chart tracking the count of components with each license status — RESTRICTED, CAUTION, PERMITTED, UNKNOWN — across scans.
 
-***
+---
 
 ## Scan Limit
 
@@ -37,7 +37,7 @@ Or via environment variable:
 OSWL_RISK_TREND_LIMIT=20
 ```
 
-***
+---
 
 ## AI Insights on Risk Trend
 
@@ -50,17 +50,17 @@ If an AI provider is configured, two AI narratives are shown below each chart:
 
 These insights are generated once per scan during the enrichment phase and cached on the scan record. They are **not** regenerated when you load the page. Both narratives are produced as part of a single combined AI call that also generates the security posture and version-diff summaries, reducing the number of AI calls per scan. If AI was not configured at scan time, insights for recent scans are backfilled automatically when a provider is enabled; changing the AI prompt language regenerates them.
 
-***
+---
 
 ## Reading the Charts
 
-*   Each point on the X-axis represents **one scan** identified by its project version.
-*   Hovering over a data point shows the exact counts and the scan version.
+* Each point on the X-axis represents **one scan** identified by its project version.
+* Hovering over a data point shows the exact counts and the scan version.
 
-***
+---
 
 ## Tips
 
-*   Run scans **before and after** applying dependency upgrades to see the improvement reflected in the trend.
-*   Use the scan version labels on the X-axis to correlate spikes with specific releases or dependency updates.
-*   If AI insights say "no change", it means the security and license counts are virtually unchanged from the previous scan — useful for confirming a re-scan produced consistent results.
+* Run scans **before and after** applying dependency upgrades to see the improvement reflected in the trend.
+* Use the scan version labels on the X-axis to correlate spikes with specific releases or dependency updates.
+* If AI insights say "no change", it means the security and license counts are virtually unchanged from the previous scan — useful for confirming a re-scan produced consistent results.

@@ -1,12 +1,14 @@
 # Administration
 
+[What's new in 1.0.5.1](Whats-New-v1.0.5.1)
+
 This page covers all admin-only features: user management, role templates, audit logs, security settings, and SMTP configuration.
 
 > All actions on this page require **System Admin** privileges unless noted otherwise.
 
 Role templates here control **instance-wide permissions**, not which projects a user can open. See [Authorization layers](Authorization-Layers).
 
-***
+---
 
 ## User Management
 
@@ -14,10 +16,10 @@ Role templates here control **instance-wide permissions**, not which projects a 
 
 ### Inviting a User
 
-1.  Click **Invite User**.
-2.  Enter the user's **email** and **display name**.
-3.  Assign one or more **role templates**.
-4.  Click **Send Invite** (or **Create** if email is disabled — a temporary password is generated).
+1. Click **Invite User**.
+2. Enter the user's **email** and **display name**.
+3. Assign one or more **role templates**.
+4. Click **Send Invite** (or **Create** if email is disabled — a temporary password is generated).
 
 The user receives an email with a temporary password and is forced to change it on first login.
 
@@ -47,7 +49,7 @@ Any authenticated user (except the **system administrator**) can delete their ow
 
 Admin-initiated deletion remains `USER.DELETE` via `DELETE /api/admin/users/{id}`.
 
-***
+---
 
 ## Role Templates
 
@@ -106,12 +108,12 @@ You can create additional templates or change permissions at any time.
 
 ### Creating a Template
 
-1.  Click **New Role Template**.
-2.  Enter a name (e.g. "Developer", "Security Analyst", "Read Only").
-3.  Check the desired permissions.
-4.  Click **Save**.
+1. Click **New Role Template**.
+2. Enter a name (e.g. "Developer", "Security Analyst", "Read Only").
+3. Check the desired permissions.
+4. Click **Save**.
 
-***
+---
 
 ## Security Settings (SMTP and 2FA)
 
@@ -149,7 +151,7 @@ When 2FA is enabled, users can mark a browser as **trusted** after a successful 
 |---|---|---|
 | Minimum Password Length | `8` | Enforced on invite creation and password change |
 
-***
+---
 
 ## Server Properties (application.yaml)
 
@@ -161,7 +163,7 @@ Instance-level security flags set in `application.yaml` or via environment varia
 | `oswl.security.trusted-proxies` | `OSWL_SECURITY_TRUSTED_PROXIES` | *(empty)* | Comma-separated IPs of trusted reverse proxies. The `X-Forwarded-For` header is honored for client-IP resolution (audit logs, rate limiting) only when the direct peer is in this list; when empty, the header is ignored. Set this only when OsWL runs behind a proxy you control. |
 | `oswl.timezone` | `OSWL_TIMEZONE` | `Asia/Seoul` | Timezone used for time-sensitive features (currently AI usage tracking — the "day" a call is billed to). Change only if the deployment's business day should follow a different zone than the default. |
 
-***
+---
 
 ## Audit Log
 
@@ -201,7 +203,7 @@ Audit records older than the configured retention period are automatically delet
 | `OSWL_AUDIT_RETENTION_MONTHS` | `6` | Records older than this many months are auto-deleted |
 | `OSWL_AUDIT_MAX_PAGE_SIZE` | `200` | Max records per API page |
 
-***
+---
 
 ## Organization Dashboard (v1.0.4)
 
@@ -209,7 +211,7 @@ Audit records older than the configured retention period are automatically delet
 
 Requires `ORG_DASHBOARD_VIEW` (or `SYSTEM_ADMIN`). Once granted, the entry point appears in the top bar of the projects, project-detail, and version-diff screens.
 
-***
+---
 
 ## Monitoring endpoints (v1.0.4)
 
@@ -221,7 +223,25 @@ Requires `ORG_DASHBOARD_VIEW` (or `SYSTEM_ADMIN`). Once granted, the entry point
 
 All three are admin-gated. Prometheus scrape config lives in `application-prod.yaml` under `management`.
 
-***
+### Business metrics & Grafana
+
+In addition to the default JVM/HTTP meters, OsWL records these business metrics (all exposed via `/actuator/prometheus`; Prometheus names shown — dots become underscores):
+
+| Metric | Type | Tags | Description |
+|---|---|---|---|
+| `oswl_scan_duration_seconds` | Timer | `outcome` (`completed`\|`failed`) | End-to-end scan pipeline duration |
+| `oswl_quickimport_queue_depth` | Gauge | — | Quick Import jobs waiting for a worker slot |
+| `oswl_quickimport_running` | Gauge | — | Quick Import jobs currently running |
+| `oswl_components_ingested_total` | Counter | `ecosystem` | Components persisted by scan ingest |
+| `oswl_ai_calls_total` | Counter | `provider` | Recorded AI calls |
+| `oswl_ai_tokens_total` | Counter | `provider`, `direction` (`in`\|`out`) | AI prompt/completion tokens |
+| `oswl_ai_cost_usd_total` | Counter | `provider` | Estimated AI spend (USD) |
+| `oswl_gate_evaluations_total` | Counter | `outcome` (`pass`\|`fail`) | Security-gate evaluations |
+| `oswl_external_api_calls_total` | Counter | `source` (`depsdev`, `osv`, `epss`, `kev`, `github-advisory`, `nvd`), `outcome` (`success`\|`failure`\|`ratelimited`) | Outbound calls to external data sources |
+
+A ready-to-import Grafana dashboard covering these metrics ships at [`deploy/observability/grafana/oswl-dashboard.json`](https://github.com/SalkCoding/Oswl/blob/main/deploy/observability/grafana/oswl-dashboard.json). Import it via **Dashboards → New → Import** — it prompts for a Prometheus datasource on import, so no JSON editing is needed.
+
+---
 
 ## Offline snapshot bundles (v1.0.4)
 
@@ -262,9 +282,9 @@ An **Unresolved (no upstream data)** row appears when the builder was asked for 
 
 ### Import modes
 
-*   **Bundle default** — v2 bundles built as deltas import as merge; everything else imports as replace.
-*   **Replace** — clears each source present in the bundle before writing.
-*   **Merge** — upserts by key and honors deletion markers, so a delta bundle can also remove revoked entries.
+- **Bundle default** — v2 bundles built as deltas import as merge; everything else imports as replace.
+- **Replace** — clears each source present in the bundle before writing.
+- **Merge** — upserts by key and honors deletion markers, so a delta bundle can also remove revoked entries.
 
 Besides file upload, **Import from Path** reads a bundle already on the server's disk. It only accepts files under the directory set in `oswl.airgapped.import-dir` (`OSWL_AIRGAPPED_IMPORT_DIR`), enforced by a realpath check; a blank value disables the endpoint entirely.
 
@@ -278,7 +298,7 @@ scripts/oswl-vdb/oswl-vdb.sh build --wanted wanted-list.jsonl --sources osv,epss
 
 (`oswl-vdb.ps1` on Windows), then upload the resulting `bundle.zip` in the Import card. The same script also offers `verify` and `inspect` for checking a bundle before import.
 
-***
+---
 
 ## AI Settings
 
@@ -296,7 +316,7 @@ Configure the LLM provider and enrichment behaviour for CVE/license summaries.
 
 Each provider's model field is a free-text combo box: the dropdown lists current models as suggestions, but any model ID your account has access to can be typed in directly.
 
-The **Embedded AI (built-in local model)** card on the same tab runs a bundled llama.cpp `llama-server` sidecar (CPU-only, localhost-only, no API key) and registers it as the LOCAL provider. The default bundled model is **Qwen3 1.7B** (downloaded on first use); the card also offers a **model dropdown** for any `.gguf` you place in the folder, a **folder override** with Save (persisted; changing it while running stops the sidecar), and **automatic fallback** to the next available model when the first choice fails to start. See [Embedded AI](Embedded-AI).
+Embedded AI runs a separately installed llama.cpp runtime with **Qwen3.5-2B Q4_K_M** as the default download. **Gemma 4 E2B** is optional and installed manually. The runtime belongs in `embedded-ai/llama/`, and models in `embedded-ai/model/<family>/`. Boot-time prefetch downloads only; it does not start the server or activate LOCAL. The default download uses a pinned Hugging Face revision with SHA-256 and size verification; no fallback mirror is configured by default. Air-gapped mode disables downloads. Use Settings to stop, select and save a model, then start again. See [Embedded AI](Embedded-AI) for current requirements and configuration.
 
 Only one provider is **active** at a time. The tab also exposes:
 
@@ -334,7 +354,7 @@ Estimated cost is a rough figure — it is **not** an invoice from the provider.
 
 Update these to match your actual contracted rates if they drift from the defaults above. The **Local** provider is always estimated at its configured rate (`0` by default) regardless of which model name it reports, since a self-hosted model has no per-token cost to look up.
 
-***
+---
 
 ## Cache Settings
 
@@ -354,3 +374,50 @@ Single control point for **library enrichment cache** (deps.dev + OSV). There is
 | **Clear** | `POST /api/settings/cache/clear?cacheKey=…` | Libraries fetched on or before the clear time are treated as stale on the next scan. Use `cacheKey=ALL` to clear every registered cache at once. |
 
 Changes are audited as `CACHE.UPDATE_TTL` and `CACHE.CLEAR`.
+
+
+---
+
+## SAML 2.0 SSO and SCIM 2.0 Provisioning
+
+OsWL supports SAML 2.0 single sign-on for enterprises that use Okta, Entra ID, or on-premises AD FS. When a SAML IdP is configured, the **Sign in with SSO** option appears on `/login`.
+
+### SAML setup
+
+1. Generate an SP signing key pair (optional but recommended):
+   ```bash
+   openssl req -x509 -newkey rsa:2048 -keyout oswl-saml-sp.key -out oswl-saml-sp.crt -nodes -days 3650 -subj "/CN=oswl"
+   ```
+2. Uncomment the SAML block in `application-prod.yaml` and set the environment variables:
+   | Env var | Purpose |
+   |---|---|
+   | `OSWL_SAML_IDP_METADATA_URL` | IdP metadata URL (e.g. Okta/Entra app metadata) |
+   | `OSWL_SAML_IDP_CERTIFICATE` | Path to the IdP signing certificate file |
+   | `OSWL_SAML_SP_PRIVATE_KEY` | Path to the SP private key file |
+   | `OSWL_SAML_SP_CERTIFICATE` | Path to the SP certificate file |
+3. Register the SP metadata with your IdP. The metadata endpoint is:
+   ```
+   https://<your-oswl-host>/saml2/service-provider-metadata/oswl
+   ```
+4. Ensure the IdP releases an email claim (NameID or `email`/`mail` attribute).
+
+> SAML logins skip the email OTP step because the IdP has already authenticated the user. If the email does not match an existing OsWL account, a disabled local account is created automatically so SCIM can activate and assign roles.
+
+### SCIM 2.0 provisioning
+
+SCIM keeps OsWL in sync with your identity provider's user lifecycle.
+
+| Resource | Endpoint | Notes |
+|---|---|---|
+| Users | `/scim/v2/Users` | GET/POST/PUT/PATCH/DELETE |
+| Groups | `/scim/v2/Groups` | GET/POST/PUT/PATCH/DELETE |
+
+**Authentication:** every SCIM request must include `Authorization: Bearer <scim_token>`. Issue a dedicated SCIM token programmatically via `ApiKeyService#issueScimToken`. SCIM tokens are stored in the same `api_keys` table but have scope `SCIM`; they are rejected by the normal CLI scan API.
+
+**Group mapping:** configure `oswl.scim.group-mapping` (env: `OSWL_SCIM_GROUP_MAPPING`) to choose how SCIM groups are represented:
+- `TEAM` (default) — each SCIM group becomes a Team; members become TeamMember rows.
+- `ROLE_TEMPLATE` — each SCIM group becomes a RoleTemplate; members are assigned that role template.
+
+**User deactivation:** `DELETE /scim/v2/Users/{id}` sets `active=false` in OsWL. Users are never physically deleted via SCIM, preserving audit attribution.
+
+**Audit actions:** SCIM operations are recorded as `SCIM.USER_CREATE`, `SCIM.USER_UPDATE`, `SCIM.USER_DEACTIVATE`, `SCIM.GROUP_CREATE`, `SCIM.GROUP_UPDATE`, `SCIM.GROUP_DELETE`, `SCIM.GROUP_MEMBER_ADD`, `SCIM.GROUP_MEMBER_REMOVE`, `SCIM.AUTH_FAILURE`, and `SCIM_KEY.CREATE`. SAML login events are recorded as `SAML.LOGIN_SUCCESS` and `SAML.LOGIN_FAILURE`.

@@ -2,7 +2,7 @@
 
 Quick Import lets you pull a project directly from a VCS host — **GitHub**, **GitLab**, or **Bitbucket** — without writing CLI code.
 
-***
+---
 
 ## Supported Providers
 
@@ -12,7 +12,7 @@ Quick Import lets you pull a project directly from a VCS host — **GitHub**, **
 | GitLab | Personal Access Token (PAT) |
 | Bitbucket | App Password |
 
-***
+---
 
 ## Step 1 — Add a VCS Connection
 
@@ -28,7 +28,7 @@ OsWL validates the token against the provider API immediately. Tokens are stored
 
 > Required permission: `SETTINGS_VCS_MANAGE` or System Admin.
 
-***
+---
 
 ## Step 2 — Import a Repository
 
@@ -36,8 +36,8 @@ Open **Projects → Quick Import** (`/projects/quick-import`).
 
 You can either:
 
-1.  **Paste a repository URL** (and optional branch), then click **Import & Scan**, or
-2.  **Browse** connected accounts — pick a repository and branch from the provider list. GitHub listings follow the API's `Link`-header pagination (100 repos per page, up to 1,000 repos per account/org); larger accounts are truncated rather than failing to load.
+1. **Paste a repository URL** (and optional branch), then click **Import & Scan**, or  
+2. **Browse** connected accounts — pick a repository and branch from the provider list. GitHub listings follow the API's `Link`-header pagination (100 repos per page, up to 1,000 repos per account/org); larger accounts are truncated rather than failing to load.
 
 ### Progress and concurrency
 
@@ -66,12 +66,12 @@ The job card exposes these live fields in addition to the phase:
 
 Concurrency and delivery:
 
-*   Up to **three** imports run at once (`oswl.quick-import.max-concurrent`, default `3`). Additional jobs are queued (FIFO); `queuePosition` shows wait order. Each user may queue up to **three** jobs (`oswl.quick-import.max-queued-per-user`, default `3`).
-*   You may start **multiple imports** without waiting for the previous one to finish.
-*   Starting an import for a repository that already has a queued or running job is rejected with **409 Conflict** — wait for it or cancel it first.
-*   Each job card has a **Cancel** button (`POST /api/quick-import/job/{jobId}/cancel`): queued jobs stop immediately, running jobs stop at the next phase boundary (a long clone finishes first). Canceled jobs appear as `FAILED` with a "canceled" message. Once a job reaches `DONE`, any still-running AI enrichment continues independently and is not stopped by canceling the Quick Import job.
-*   The UI subscribes to **`GET /api/quick-import/job/{jobId}/stream`** (SSE event `job-update`) and falls back to polling `GET /api/quick-import/job/{jobId}` if needed. High-frequency progress updates are throttled to one SSE frame per 500 ms unless the percent advances.
-*   When the scan finishes, a single `[Timing]` INFO log line summarizes elapsed seconds per phase (`clone`, `parse`, `ingest`, `depsdev`, `osv`, `threatintel`, `ai.*`, `cleanup`).
+- Up to **three** imports run at once (`oswl.quick-import.max-concurrent`, default `3`). Additional jobs are queued (FIFO); `queuePosition` shows wait order. Each user may queue up to **three** jobs (`oswl.quick-import.max-queued-per-user`, default `3`).
+- You may start **multiple imports** without waiting for the previous one to finish.
+- Starting an import for a repository that already has a queued or running job is rejected with **409 Conflict** — wait for it or cancel it first.
+- Each job card has a **Cancel** button (`POST /api/quick-import/job/{jobId}/cancel`): queued jobs stop immediately, running jobs stop at the next phase boundary (a long clone finishes first). Canceled jobs appear as `FAILED` with a "canceled" message. Once a job reaches `DONE`, any still-running AI enrichment continues independently and is not stopped by canceling the Quick Import job.
+- The UI subscribes to **`GET /api/quick-import/job/{jobId}/stream`** (SSE event `job-update`) and falls back to polling `GET /api/quick-import/job/{jobId}` if needed. High-frequency progress updates are throttled to one SSE frame per 500 ms unless the percent advances.
+- When the scan finishes, a single `[Timing]` INFO log line summarizes elapsed seconds per phase (`clone`, `parse`, `ingest`, `depsdev`, `osv`, `threatintel`, `ai.*`, `cleanup`).
 
 The temporary clone directory is queued for asynchronous deletion after ingestion.
 
@@ -83,15 +83,15 @@ Dependency detection and manifest parsing use **`DependencyManifestParserService
 
 Several v1.0.4 pipeline changes affect Quick Import speed and resource use:
 
-*   **Clone**: the default blobless sparse checkout (`--filter=blob:none --sparse`) fetches only the manifest file patterns required by the parser. Servers that do not support partial clone, or build-tool execution mode (`oswl.quick-import.allow-build-exec=true`), fall back to a full shallow clone.
-*   **Parse**: the cloned tree is walked exactly once to build a manifest index, replacing the previous multiple per-ecosystem walks.
-*   **Cleanup**: temporary clone directories are deleted asynchronously so deletion no longer blocks phase transitions.
-*   **Enrichment HTTP clients**: deps.dev and OSV clients use explicit connect/read timeouts. deps.dev requests are deduplicated by distinct `(ecosystem, name, version)`, version-metadata cache hits are skipped with their own TTL, and concurrency is configurable (`oswl.client.deps-dev.max-concurrent`, default `24`).
-*   **Ingest**: libraries are resolved with a bulk query and saved in chunks; CVE threat-intel updates are batched.
-*   **AI**: identical CVE/license contexts (hashed from severity, CVSS, fix version, EPSS bucket, KEV status, deployment profile, etc.) reuse the previous AI summary. Posture, trend, and diff insights are generated in a single combined call.
-*   **Air-gapped mode**: when `oswl.airgapped.enabled=true`, scan result pages and SBOM/VEX/SARIF exports include a vulnerability-definition date banner.
+- **Clone**: the default blobless sparse checkout (`--filter=blob:none --sparse`) fetches only the manifest file patterns required by the parser. Servers that do not support partial clone, or build-tool execution mode (`oswl.quick-import.allow-build-exec=true`), fall back to a full shallow clone.
+- **Parse**: the cloned tree is walked exactly once to build a manifest index, replacing the previous multiple per-ecosystem walks.
+- **Cleanup**: temporary clone directories are deleted asynchronously so deletion no longer blocks phase transitions.
+- **Enrichment HTTP clients**: deps.dev and OSV clients use explicit connect/read timeouts. deps.dev requests are deduplicated by distinct `(ecosystem, name, version)`, version-metadata cache hits are skipped with their own TTL, and concurrency is configurable (`oswl.client.deps-dev.max-concurrent`, default `24`).
+- **Ingest**: libraries are resolved with a bulk query and saved in chunks; CVE threat-intel updates are batched.
+- **AI**: identical CVE/license contexts (hashed from severity, CVSS, fix version, EPSS bucket, KEV status, deployment profile, etc.) reuse the previous AI summary. Posture, trend, and diff insights are generated in a single combined call.
+- **Air-gapped mode**: when `oswl.airgapped.enabled=true`, scan result pages and SBOM/VEX/SARIF exports include a vulnerability-definition date banner.
 
-***
+---
 
 ## Import an SBOM instead (v1.0.4)
 
@@ -101,13 +101,13 @@ If you can't clone the source — a vendor deliverable, a container base image, 
 
 Components are read from the CycloneDX `components` array using their `purl`, then enriched exactly like a cloned scan: CVEs, licences, KEV / EPSS, and supply-chain badges all apply.
 
-***
+---
 
 ## Re-importing a Branch
 
 Import the same repository/branch again at any time to create a new scan result. Compare results in [Version Diff](Version-Diff) and [Risk Trend](Risk-Trend).
 
-***
+---
 
 ## GitHub Enterprise Server (GHES)
 
@@ -117,13 +117,13 @@ OSWL_GITHUB_API_BASE=https://github.example.com/api/v3
 
 GitLab and Bitbucket self-hosted instances are supported via the API base URL in the VCS connection.
 
-***
+---
 
 ## REST API summary
 
 See [API Reference — Quick Import](API-Reference#quick-import). Interactive schemas: Swagger UI (`local` profile).
 
-***
+---
 
 ## Troubleshooting
 

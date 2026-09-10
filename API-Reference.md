@@ -2,7 +2,7 @@
 
 This page summarizes every REST endpoint exposed by OsWL. For interactive documentation with request/response schemas, use **Swagger UI** in the **`local` profile** (`http://localhost:8080/swagger-ui.html`). Swagger is **disabled in `prod`**.
 
-***
+---
 
 ## Authentication
 
@@ -14,13 +14,15 @@ Browser-based requests use Spring Security cookie sessions. Login via `POST /log
 
 CLI endpoints require:
 
-    Authorization: Bearer oswl_<api_key>
+```
+Authorization: Bearer oswl_<api_key>
+```
 
 ### CLI Scan Submitter Credentials
 
 `POST /api/scan` additionally requires `submitterEmail` and `submitterPassword` in the JSON body to authenticate the submitter. Successful ingests are recorded in the **audit log** (`SCAN.INGEST`) with the submitter email — not in a dedicated scan-result column.
 
-***
+---
 
 ## Auth Endpoints
 
@@ -34,7 +36,7 @@ CLI endpoints require:
 | `GET` | `/setup` | Setup wizard page (first boot only) |
 | `POST` | `/setup` | Submit setup wizard form |
 
-***
+---
 
 ## Projects
 
@@ -53,7 +55,7 @@ CLI endpoints require:
 | `POST` | `/projects` | `PROJECT_CREATE` | Create project (JSON) |
 | `PATCH` | `/api/projects/{id}/deployment-profile` | `PROJECT_UPDATE` | Set AI deployment profile for CVE triage (`{ "deploymentProfile" }`) |
 
-***
+---
 
 ## Quick Import
 
@@ -70,19 +72,19 @@ Requires `PROJECT_CREATE` (or System Admin). Session auth.
 | `GET` | `/api/quick-import/job/{jobId}` | Poll one job (`QuickImportJobStatus`) |
 | `GET` | `/api/quick-import/job/{jobId}/stream` | **SSE** — event `job-update` with JSON status (fallback: poll) |
 
-**Job phases:** `QUEUED` → `CLONING` → `PARSING` → `SCANNING` → `ENRICHING` → `DONE` | `FAILED`.\
-Up to **three** imports run concurrently (`oswl.quick-import.max-concurrent`); additional jobs wait in a FIFO queue (`queuePosition`).\
-During `ENRICHING`, responses include `percent`, `subPhase` (`CVE`, `LICENSE`, `INSIGHTS`), `detailLines`, and `aiPreviews`, plus the deps.dev cache decision stats (`cacheTotal`, `cacheHit`, `cacheToFetch`).\
+**Job phases:** `QUEUED` → `CLONING` → `PARSING` → `SCANNING` → `ENRICHING` → `DONE` | `FAILED`.  
+Up to **three** imports run concurrently (`oswl.quick-import.max-concurrent`); additional jobs wait in a FIFO queue (`queuePosition`).  
+During `ENRICHING`, responses include `percent`, `subPhase` (`CVE`, `LICENSE`, `INSIGHTS`), `detailLines`, and `aiPreviews`, plus the deps.dev cache decision stats (`cacheTotal`, `cacheHit`, `cacheToFetch`).  
 The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`, `PENDING`, `RUNNING`, `COMPLETED`, `FAILED`) — a job can reach `DONE` while `aiStatus` is still `PENDING`/`RUNNING`.
 
-***
+---
 
 ## GitHub OAuth / PAT
 
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/api/github/connect` | Connect a GitHub PAT |
-| `DELETE` | `/api/github/disconnect` | Remove GitHub connection |
+| `POST` | `/api/github/disconnect` | Remove GitHub connection |
 | `GET` | `/api/github/status` | Connection status |
 | `GET` | `/api/github/accounts` | List authenticated accounts |
 | `GET` | `/api/github/repos` | List accessible repositories |
@@ -91,13 +93,12 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `GET` | `/api/github/branch-updated-at` | Last commit date for a branch |
 | `DELETE` | `/api/github/accounts/{login}` | Remove a specific account |
 
-***
+---
 
 ## CLI Scan
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| `POST` | `/api/auth` | API key | Validate API key (legacy) |
 | `GET` | `/api/scan/ping` | API key | Connectivity and key validity check |
 | `GET` | `/api/scan/manifest-rules` | API key | Manifest file collection rules (same as `/scripts/manifest-rules.json`) |
 | `POST` | `/api/scan/parse` | API key | Parse a manifest zip archive (CLI step 1) |
@@ -105,7 +106,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `GET` | `/api/scan/{scanId}/status` | Session | Poll scan status — returns `status`, `componentCount`, the separate AI enrichment state `aiStatus` (the scan completes independently of AI), and `securityPostureInsight` |
 | `POST` | `/api/scan/gate` | API key | **v1.0.4** — PR / CI security gate; verdict with `exitCode` |
 
-***
+---
 
 ## Security Center
 
@@ -115,7 +116,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `PATCH` | `/projects/{id}/security-center/bulk-status` | `SECURITY_CENTER_UPDATE_STATUS` | Bulk CVE status update |
 | `GET` | `/projects/{id}/security-center/export` | `SECURITY_CENTER_EXPORT` | Download the CVE list as CSV (`?scanId=`, `?format=csv`) |
 | `POST` | `/projects/{id}/security-center/batch-pr` | `SECURITY_CENTER_UPDATE_STATUS` | **v1.0.4** — Open one upgrade PR for all selected components |
-| `GET` | `/security-center/compliance-report` | `SECURITY_CENTER_EXPORT` | **v1.0.4** — Print-ready compliance report |
+| `GET` | `/projects/{projectId}/security-center/compliance-report` | `SECURITY_CENTER_EXPORT` | **v1.0.4** — Print-ready compliance report |
 
 ### SBOM / VEX / SARIF (v1.0.4)
 
@@ -126,7 +127,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `GET` | `/api/projects/{projectId}/sarif` | `SECURITY_CENTER_EXPORT` | SARIF 2.1.0 (`application/sarif+json`) |
 | `POST` | `/api/sbom/import` | `PROJECT_CREATE` | Import a third-party CycloneDX file (multipart) |
 
-***
+---
 
 ## Component Detail
 
@@ -138,7 +139,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `POST` | `/projects/{id}/components/{compId}/create-pr` | `SECURITY_CENTER_UPDATE_STATUS` | Open a VCS pull request with a dependency fix |
 | `POST` | `/projects/{id}/components/{compId}/jira-ticket` | `SECURITY_CENTER_UPDATE_STATUS` | **v1.0.4** — Create a Jira issue for this finding |
 
-***
+---
 
 ## License
 
@@ -147,7 +148,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `GET` | `/projects/{id}/license` | `LICENSE_VIEW` | License Analysis page |
 | `POST` | `/projects/{id}/license/refresh-insights?scanId=` | `LICENSE_VIEW` | Regenerate AI insights for one scan |
 
-***
+---
 
 ## Risk Trend
 
@@ -155,7 +156,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 |---|---|---|---|
 | `GET` | `/projects/{id}/risk-trend` | `RISK_TREND_VIEW` | Risk Trend page |
 
-***
+---
 
 ## Version Diff
 
@@ -163,7 +164,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 |---|---|---|---|
 | `GET` | `/projects/{id}/version-diff` | `VERSION_DIFF_VIEW` | Version Diff page |
 
-***
+---
 
 ## Scan History
 
@@ -172,7 +173,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `GET` | `/projects/{id}/scan-history` | `SCAN_HISTORY_VIEW` | Scan History page |
 | `DELETE` | `/projects/{id}/scan-history/{scanId}` | `PROJECT_DELETE` | Delete a scan record |
 
-***
+---
 
 ## Project API Keys
 
@@ -182,7 +183,7 @@ The separate `aiStatus` field tracks background AI enrichment (`NOT_APPLICABLE`,
 | `POST` | `/api/projects/{id}/keys` | `SETTINGS_CLI_KEY_MANAGE` + project membership | Create a key |
 | `DELETE` | `/api/projects/{id}/keys/{keyId}` | `SETTINGS_CLI_KEY_MANAGE` + project membership | Revoke a key |
 
-***
+---
 
 ## Admin
 
@@ -247,11 +248,11 @@ All endpoints require the `SYSTEM_ADMIN` role (or the `SETTINGS_SNAPSHOT_MANAGE`
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/admin/cli-keys` | List global CLI keys |
-| `POST` | `/api/admin/cli-keys` | Create global key |
+| `GET` | `/api/admin/cli-keys` | List CLI keys across projects |
+| `POST` | `/api/admin/cli-keys` | Issue a project-scoped key (`projectId` required) |
 | `PATCH` | `/api/admin/cli-keys/{keyId}/toggle` | Enable / disable key |
 
-***
+---
 
 ## Settings
 
@@ -277,7 +278,7 @@ All endpoints require the `SYSTEM_ADMIN` role (or the `SETTINGS_SNAPSHOT_MANAGE`
 | `GET` | `/api/settings/ai/usage` | `SETTINGS_AI_MANAGE` | AI usage stats — today's calls/tokens/estimated cost, daily cap, and the last 7 days, read from the daily aggregate table |
 | `GET` | `/api/settings/ai/usage/events` | `SETTINGS_AI_MANAGE` | Recent AI call events, newest first (`?page=`, `?size=`, default size `10`). Only the last **100** events are retained (FIFO), so at most 10 pages exist |
 | `GET` | `/api/settings/ai/embedded` | `SETTINGS_AI_MANAGE` | Embedded AI status (`running`, `external`, `binaryFound`, `activeModel`, `fallbackUsed`, `lastError`, `availableModels`, `modelsDir`, `baseUrl`, and while a default-model download is in flight: `downloading`, `downloadedBytes`, `downloadTotalBytes`) |
-| `POST` | `/api/settings/ai/embedded/start?model=` | `SETTINGS_AI_MANAGE` | Start the llama.cpp sidecar (optional model file name; auto-fallback across candidates, 400 with reason on failure). On a fresh install with no `.gguf` present, downloads the Apache-2.0 Qwen3-1.7B model in the background instead and returns immediately (`downloading: true`) — poll `GET .../embedded` for progress |
+| `POST` | `/api/settings/ai/embedded/start?model=` | `SETTINGS_AI_MANAGE` | Start the llama.cpp sidecar (optional model file name; auto-fallback across candidates, 400 with reason on failure). On a fresh install with no `.gguf` present, downloads the Apache-2.0 Qwen3.5-2B Q4_K_M model in the background instead and returns immediately (`downloading: true`) — poll `GET .../embedded` for progress |
 | `POST` | `/api/settings/ai/embedded/stop` | `SETTINGS_AI_MANAGE` | Stop the sidecar and deactivate the LOCAL provider |
 | `PUT` | `/api/settings/ai/embedded/config` | `SETTINGS_AI_MANAGE` | Save folder/model overrides `{ "dir", "model" }` (null keeps current, blank clears; 400 if dir missing) |
 
@@ -318,7 +319,7 @@ Controls how long library CVE/license data from **deps.dev** and **OSV** is reus
 
 > **Note:** The former `/api/settings/external` endpoints and `external_api_settings` table were removed. Cache is managed solely via `/api/settings/cache`.
 
-***
+---
 
 ## Local / Test (local profile only)
 
